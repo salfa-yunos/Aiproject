@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Brunei AI Futures</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --gold: #C9A84C;
+    --deep: #0A0F1A;
+    --ocean: #0D2137;
+    --teal: #1A6B6B;
+    --coral: #E86B4A;
+    --moss: #2D5A3D;
+    --sky: #1B4F72;
+    --cream: #F5EDD6;
+    --muted: #8A9BB0;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--deep);
+    color: var(--cream);
+    font-family: 'Space Mono', monospace;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Animated background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: 
+      radial-gradient(ellipse 80% 60% at 20% 10%, rgba(26,107,107,0.12) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 80% at 80% 90%, rgba(24,79,114,0.15) 0%, transparent 60%),
+      radial-gradient(ellipse 40% 40% at 50% 50%, rgba(201,168,76,0.04) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* Grid texture */
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: 
+      linear-gradient(rgba(201,168,76,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(201,168,76,0.04) 1px, transparent 1px);
+    background-size: 60px 60px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    position: relative;
+    z-index: 1;
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 0 2rem;
+  }
+
+  /* Header */
+  header {
+    padding: 4rem 0 3rem;
+    text-align: center;
+    position: relative;
+  }
+
+  .header-label {
+    font-size: 0.7rem;
+    letter-spacing: 0.3em;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 1.5rem;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.2s forwards;
+  }
+
+  h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(3rem, 7vw, 6rem);
+    font-weight: 900;
+    line-height: 0.9;
+    letter-spacing: -0.02em;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.4s forwards;
+  }
+
+  h1 em {
+    font-style: italic;
+    color: var(--gold);
+  }
+
+  .header-sub {
+    font-size: 0.75rem;
+    letter-spacing: 0.15em;
+    color: var(--muted);
+    margin-top: 1.5rem;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.6s forwards;
+  }
+
+  .divider {
+    width: 60px;
+    height: 1px;
+    background: var(--gold);
+    margin: 2rem auto;
+    opacity: 0;
+    animation: expand 0.8s 0.8s forwards;
+  }
+
+  /* Topic Grid */
+  .topics-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.5px;
+    margin: 3rem 0;
+    background: rgba(201,168,76,0.15);
+    border: 1px solid rgba(201,168,76,0.15);
+  }
+
+  @media (max-width: 768px) {
+    .topics-grid { grid-template-columns: 1fr; }
+  }
+
+  .topic-card {
+    background: var(--deep);
+    padding: 2.5rem;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+    transition: all 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+    opacity: 0;
+    animation: fadeUp 0.6s forwards;
+  }
+
+  .topic-card:nth-child(1) { animation-delay: 1s; --accent: var(--gold); --bg-color: rgba(201,168,76,0.06); }
+  .topic-card:nth-child(2) { animation-delay: 1.15s; --accent: var(--teal); --bg-color: rgba(26,107,107,0.08); }
+  .topic-card:nth-child(3) { animation-delay: 1.3s; --accent: var(--coral); --bg-color: rgba(232,107,74,0.07); }
+  .topic-card:nth-child(4) { animation-delay: 1.45s; --accent: var(--sky); --bg-color: rgba(27,79,114,0.1); }
+
+  .topic-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--bg-color);
+    opacity: 0;
+    transition: opacity 0.4s;
+  }
+
+  .topic-card::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0;
+    width: 100%; height: 3px;
+    background: var(--accent);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+  }
+
+  .topic-card:hover::before,
+  .topic-card.active::before { opacity: 1; }
+
+  .topic-card:hover::after,
+  .topic-card.active::after { transform: scaleX(1); }
+
+  .card-number {
+    font-size: 0.65rem;
+    letter-spacing: 0.25em;
+    color: var(--accent, var(--gold));
+    margin-bottom: 1.2rem;
+    display: block;
+  }
+
+  .card-icon {
+    font-size: 2rem;
+    margin-bottom: 1rem;
+    display: block;
+  }
+
+  .card-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.25rem;
+    font-weight: 700;
+    line-height: 1.3;
+    color: var(--cream);
+    margin-bottom: 0.8rem;
+    transition: color 0.3s;
+  }
+
+  .topic-card:hover .card-title,
+  .topic-card.active .card-title {
+    color: var(--accent, var(--gold));
+  }
+
+  .card-teaser {
+    font-size: 0.72rem;
+    line-height: 1.7;
+    color: var(--muted);
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .card-cta {
+    margin-top: 1.5rem;
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--accent, var(--gold));
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    transition: gap 0.3s;
+  }
+
+  .topic-card:hover .card-cta { gap: 1rem; }
+
+  .card-cta::after {
+    content: '→';
+    transition: transform 0.3s;
+  }
+
+  .topic-card:hover .card-cta::after {
+    transform: translateX(4px);
+  }
+
+  /* Detail Panel */
+  .detail-panel {
+    display: none;
+    background: rgba(255,255,255,0.02);
+    border: 1px solid rgba(201,168,76,0.15);
+    border-top: none;
+    padding: 0;
+    overflow: hidden;
+    max-height: 0;
+    transition: max-height 0.6s cubic-bezier(0.23, 1, 0.32, 1);
+  }
+
+  .detail-panel.open {
+    display: block;
+    max-height: 2000px;
+  }
+
+  .detail-inner {
+    padding: 3rem;
+    animation: fadeUp 0.5s 0.1s both;
+  }
+
+  .detail-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 2rem;
+    margin-bottom: 2.5rem;
+    padding-bottom: 2rem;
+    border-bottom: 1px solid rgba(201,168,76,0.1);
+  }
+
+  .detail-number {
+    font-family: 'Playfair Display', serif;
+    font-size: 5rem;
+    font-weight: 900;
+    color: var(--panel-accent, var(--gold));
+    opacity: 0.15;
+    line-height: 1;
+    flex-shrink: 0;
+  }
+
+  .detail-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.5rem, 3vw, 2.2rem);
+    font-weight: 700;
+    line-height: 1.2;
+    color: var(--panel-accent, var(--gold));
+  }
+
+  .detail-subtitle {
+    font-size: 0.7rem;
+    letter-spacing: 0.2em;
+    color: var(--muted);
+    margin-top: 0.5rem;
+    text-transform: uppercase;
+  }
+
+  .detail-body {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2rem;
+  }
+
+  @media (max-width: 900px) {
+    .detail-body { grid-template-columns: 1fr; }
+  }
+
+  .section-label {
+    font-size: 0.6rem;
+    letter-spacing: 0.3em;
+    color: var(--panel-accent, var(--gold));
+    text-transform: uppercase;
+    margin-bottom: 1rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid rgba(201,168,76,0.2);
+  }
+
+  .concept-text {
+    font-size: 0.8rem;
+    line-height: 1.9;
+    color: #B8CADB;
+    margin-bottom: 1.5rem;
+  }
+
+  .ai-list {
+    list-style: none;
+  }
+
+  .ai-list li {
+    font-size: 0.75rem;
+    line-height: 1.7;
+    color: #B8CADB;
+    padding: 0.6rem 0;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+    display: flex;
+    gap: 0.8rem;
+  }
+
+  .ai-list li::before {
+    content: '◆';
+    color: var(--panel-accent, var(--gold));
+    font-size: 0.5rem;
+    flex-shrink: 0;
+    margin-top: 0.35rem;
+  }
+
+  /* STEAM Grid */
+  .steam-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 0.75rem;
+    margin-top: 0.5rem;
+  }
+
+  @media (max-width: 600px) {
+    .steam-grid { grid-template-columns: repeat(3, 1fr); }
+  }
+
+  .steam-item {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.06);
+    padding: 1rem 0.75rem;
+    text-align: center;
+    transition: all 0.3s;
+  }
+
+  .steam-item:hover {
+    background: rgba(255,255,255,0.06);
+    border-color: var(--panel-accent, var(--gold));
+    transform: translateY(-2px);
+  }
+
+  .steam-letter {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.5rem;
+    font-weight: 900;
+    color: var(--panel-accent, var(--gold));
+    display: block;
+    margin-bottom: 0.4rem;
+  }
+
+  .steam-name {
+    font-size: 0.55rem;
+    letter-spacing: 0.15em;
+    color: var(--muted);
+    text-transform: uppercase;
+    display: block;
+    margin-bottom: 0.5rem;
+  }
+
+  .steam-desc {
+    font-size: 0.6rem;
+    line-height: 1.5;
+    color: #8A9BB0;
+  }
+
+  /* Brunei Connection */
+  .brunei-connection {
+    grid-column: 1 / -1;
+    margin-top: 1rem;
+    background: rgba(201,168,76,0.05);
+    border: 1px solid rgba(201,168,76,0.15);
+    border-left: 3px solid var(--panel-accent, var(--gold));
+    padding: 1.5rem;
+  }
+
+  .brunei-connection .section-label {
+    color: var(--panel-accent, var(--gold));
+  }
+
+  .brunei-connection p {
+    font-size: 0.78rem;
+    line-height: 1.8;
+    color: #B8CADB;
+  }
+
+  .close-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 2rem;
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--muted);
+    cursor: pointer;
+    border: 1px solid rgba(255,255,255,0.1);
+    padding: 0.75rem 1.25rem;
+    background: none;
+    transition: all 0.3s;
+  }
+
+  .close-btn:hover {
+    color: var(--cream);
+    border-color: var(--cream);
+    background: rgba(255,255,255,0.04);
+  }
+
+  /* Footer */
+  footer {
+    text-align: center;
+    padding: 3rem 0 4rem;
+    border-top: 1px solid rgba(201,168,76,0.1);
+    margin-top: 3rem;
+  }
+
+  footer p {
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+
+  /* Animations */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes expand {
+    from { opacity: 0; transform: scaleX(0); }
+    to { opacity: 1; transform: scaleX(1); }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <p class="header-label">Brunei · AI Innovation Showcase · 2025</p>
+    <h1>AI <em>Futures</em><br>of Brunei</h1>
+    <div class="divider"></div>
+    <p class="header-sub">Select a topic to explore</p>
+  </header>
+
+  <div class="topics-grid" id="topicsGrid">
+
+    <!-- Card 1 -->
+    <div class="topic-card" onclick="toggleTopic(1)" id="card-1">
+      <span class="card-number">01 — Heritage & Culture</span>
+      <span class="card-icon">🏛️</span>
+      <h2 class="card-title">AI-Powered Heritage Storyteller: "Memory Layers of Brunei"</h2>
+      <p class="card-teaser">A mobile app that uses AI to overlay historical visualizations onto present-day locations in Brunei—revealing how sites like Dermaga Diraja once appeared.</p>
+      <div class="card-cta">Explore Project</div>
+    </div>
+
+    <!-- Card 2 -->
+    <div class="topic-card" onclick="toggleTopic(2)" id="card-2">
+      <span class="card-number">02 — Marine Conservation</span>
+      <span class="card-icon">🪸</span>
+      <h2 class="card-title">AI-Driven Coral Reef Health Monitor for Brunei Waters</h2>
+      <p class="card-teaser">An affordable drone-based monitoring system using AI to assess coral reef health along Brunei's coastline in real time.</p>
+      <div class="card-cta">Explore Project</div>
+    </div>
+
+    <!-- Card 3 -->
+    <div class="topic-card" onclick="toggleTopic(3)" id="card-3">
+      <span class="card-number">03 — Food & Agriculture</span>
+      <span class="card-icon">🦐</span>
+      <h2 class="card-title">AI-Precision Aquaculture Feeder for Sustainable Shrimp Farming</h2>
+      <p class="card-teaser">A solar-powered intelligent feeding system using computer vision to optimize shrimp farm feed distribution and reduce waste.</p>
+      <div class="card-cta">Explore Project</div>
+    </div>
+
+    <!-- Card 4 -->
+    <div class="topic-card" onclick="toggleTopic(4)" id="card-4">
+      <span class="card-number">04 — Public Health</span>
+      <span class="card-icon">❤️</span>
+      <h2 class="card-title">Cardiovascular Risk Predictor Using BruHealth Data</h2>
+      <p class="card-teaser">An AI-powered risk assessment tool integrating with Brunei's national BruHealth platform to identify and prevent cardiovascular disease.</p>
+      <div class="card-cta">Explore Project</div>
+    </div>
+
+  </div>
+
+  <!-- Detail Panels -->
+  <div class="detail-panel" id="detail-1" style="--panel-accent: #C9A84C">
+    <div class="detail-inner">
+      <div class="detail-header">
+        <div class="detail-number">01</div>
+        <div>
+          <h3 class="detail-title">AI-Powered Heritage Storyteller:<br>"Memory Layers of Brunei"</h3>
+          <p class="detail-subtitle">Heritage & Culture · Mobile App · Generative AI</p>
+        </div>
+      </div>
+      <div class="detail-body">
+        <div>
+          <p class="section-label">The Concept</p>
+          <p class="concept-text">Create a mobile app that uses AI to overlay historical visualizations onto present-day locations in Brunei. When users point their phone camera at sites like Dermaga Diraja or Kota Batu, the app displays AI-generated imagery showing how that location appeared decades ago, complete with historical narratives.</p>
+          <p class="section-label">How AI Is Used</p>
+          <ul class="ai-list">
+            <li>Generative AI for Historical Visualization — using original landscape photos as canvases to generate surreal, alternative-reality visualizations of the past, inspired by UBD student Afiq Rafiqin's approach</li>
+            <li>Computer Vision for Location Recognition — AI model trained to recognize Brunei's architectural heritage sites and urban landscapes</li>
+            <li>Narrative Generation — LLM integration to deliver historical context and forgotten stories associated with each location</li>
+          </ul>
+        </div>
+        <div>
+          <p class="section-label">STEAM Elements</p>
+          <div class="steam-grid">
+            <div class="steam-item">
+              <span class="steam-letter">S</span>
+              <span class="steam-name">Science</span>
+              <span class="steam-desc">Brunei's historical ecology & urban development</span>
+            </div>
+            <div class="steam-item">
+              <span class="steam-letter">T</span>
+              <span class="steam-name">Technology</span>
+              <span class="steam-desc">Mobile dev, computer vision, generative AI APIs</span>
+            </div>
+            <div class="steam-item">
+              <span class="steam-letter">E</span>
+              <span class="steam-name">Engineering</span>
+              <span class="steam-desc">Real-time image processing & overlay rendering</span>
+            </div>
+            <div class="steam-item">
+              <span class="steam-letter">A</span>
+              <span class="steam-name">Art</span>
+              <span class="steam-desc">Historical visualizations, cultural aesthetics</span>
+            </div>
+            <div class="steam-item">
+              <span class="steam-letter">M</span>
+              <span class="steam-name">Math</span>
+              <span class="steam-desc">3D spatial mapping, image transformation</span>
+            </div>
+          </div>
+        </div>
+        <div class="brunei-connection">
+          <p class="section-label">🇧🇳 Brunei Connection</p>
+          <p>This project directly responds to the call from Universiti Brunei Darussalam researchers for "digital applications to not only preserve architectural heritage but also to enhance its sustainability" through "immersive virtual experiences for education and tourism development." It builds on the approach pioneered by local student Afiq Rafiqin, who used AI to unveil the forgotten stories embedded in Brunei's landscape.</p>
+        </div>
+      </div>
+      <button class="close-btn" onclick="toggleTopic(1)">✕ Close</button>
+    </div>
+  </div>
+
+  <div class="detail-panel" id="detail-2" style="--panel-accent: #1A8A8A">
+    <div class="detail-inner">
+      <div class="detail-header">
+        <div class="detail-number">02</div>
+        <div>
+          <h3 class="detail-title">AI-Driven Coral Reef<br>Health Monitor</h3>
+          <p class="detail-subtitle">Marine Conservation · Drone Tech · Computer Vision</p>
+        </div>
+      </div>
+      <div class="detail-body">
+        <div>
+          <p class="section-label">The Concept</p>
+          <p class="concept-text">Develop an affordable, drone-based monitoring system that uses AI to assess coral reef health along Brunei's coastline, providing real-time data to support marine conservation efforts.</p>
+          <p class="section-label">How AI Is Used</p>
+          <ul class="ai-list">
+            <li>Image Analysis Model — convolutional neural network trained on underwater reef images to identify coral species, detect bleaching events, and quantify reef coverage</li>
+            <li>Predictive Analytics — historical data used to predict areas at risk of degradation based on water temperature patterns and human activity</li>
+            <li>Automated Reporting — generate comprehensive, easily understandable reports for the Department of Fisheries and local conservation groups</li>
+          </ul>
+        </div>
+        <div>
+          <p class="section-label">STEAM Elements</p>
+          <div class="steam-grid">
+            <div class="steam-item">
+              <span class="steam-letter">S</span>
+              <span class="steam-name">Science</span>
+              <span class="steam-desc">Marine biology, coral ecology, climate change</span>
+            </div>
+            <div class="steam-item">
+              <span class="steam-letter">T</span>
+              <span class="steam-name">Technology</span>
+              <span class="steam-desc">Drone/sonar, Python/TensorFlow, computer vision</span>
+            </div>
+            <div class="steam-item">
+              <span class="steam-letter">E</span>
+              <span class="steam-name">Engineering</span>
+              <span class="steam-desc">Underwater housing, sensor integration</span>
+            </div>
+            <div class="steam-item">
+              <span class="steam-letter">A</span>
+              <span class="steam-name">Art</span>
+              <span class="steam-desc">Reef health data viz & public infographics</span>
+            </div>
+            <div class="steam-item">
+              <span class="steam-letter">M</span>
+              <span class="steam-name">Math</span>
+              <span class="steam-desc">Statistical analysis, ecological modeling</span>
+            </div>
+          </div>
+        </div>
+        <div class="brunei-connection">
+          <p class="section-label">🇧🇳 Brunei Connection</p>
+          <p>This project builds on existing work where the Australian Institute of Marine Science partnered with Brunei's Department of Fisheries to deploy ReefCloud—an AI platform that analyzes underwater images to provide real-time reef condition data. That project collected 340,000 data records across 13 sites along Brunei's coast. It also connects to Poni Marine's artificial reef project, which uses AI for trawl mark identification with a goal of 50% increase in biodiversity.</p>
+        </div>
+      </div>
+      <button class="close-btn" onclick="toggleTopic(2)">✕ Close</button>
+    </div>
+  </div>
+
+  <div class="detail-panel" id="detail-3" style="--panel-accent: #E86B4A">
+    <div class="detail-inner">
+      <div class="detail-header">
+        <div class="detail-number">03</div>
+        <div>
+          <h3 class="detail-title">AI-Precision Aquaculture<br>Feeder</h3>
+          <p class="detail-subtitle">Food & Agriculture · IoT · Solar-Powered</p>
+        </div>
+      </div>
+      <div class="detail-body">
+        <div>
+          <p class="section-label">The Concept</p>
+          <p class="concept-text">Design an intelligent, solar-powered feeding system for shrimp farms that uses computer vision to optimize feed distribution based on real-time assessment of shrimp size, appetite, and water quality—reducing waste while maximizing growth.</p>
+          <p class="section-label">How AI Is Used</p>
+          <ul class="ai-list">
+            <li>Computer Vision for Size Estimation — camera system analyzes shrimp size and weight to determine optimal feed quantities</li>
+            <li>Water Quality Prediction — ML model predicts water quality deterioration and adjusts feeding schedules to prevent pollution</li>
+            <li>Disease Detection — early warning system identifies behavioral or appearance changes indicating potential disease outbreaks</li>
+          </ul>
+        </div>
+        <div>
+          <p class="section-label">STEAM Elements</p>
+          <div class="steam-grid">
+            <div class="steam-item">
+              <span class="steam-letter">S</span>
+              <span class="steam-name">Science</span>
+              <span class="steam-desc">Aquaculture biology, water chemistry</span>
+            </div>
+            <div class="steam-item">
+              <span class="steam-letter">T</span>
+              <span class="steam-name">Technology</span>
+              <span class="steam-desc">Raspberry Pi, cameras, ML models, IoT</span>
+            </div>
+            <div class="steam-item">
+              <span class="steam-letter">E</span>
+              <span class="steam-name">Engineering</span>
+              <span class="steam-desc">Solar power, mechanical feeder design</span>
+            </div>
+            <div class="steam-item">
+              <span class="steam-letter">A</span>
+              <span class="steam-name">Art</span>
+              <span class="steam-desc">UI for farmers, sustainable food exhibit</span>
+            </div>
+            <div class="steam-item">
+              <span class="steam-letter">M</span>
+              <span class="steam-name">Math</span>
+              <span class="steam-desc">Optimization, growth modeling, time-series</span>
+            </div>
+          </div>
+        </div>
+        <div class="brunei-connection">
+          <p class="section-label">🇧🇳 Brunei Connection</p>
+          <p>Blue shrimp is Brunei's leading primary food export—in 2023, fisheries exports totaled $21 million, with $16 million from blue shrimp alone. Brunei launched Southeast Asia's first net-zero solar-powered shrimp farm in Serasa, using AI-driven systems to monitor and optimise production. Universiti Teknologi Brunei has already developed the "AIquatic Aquafeeder (AAF)," targeting a 10% reduction in feed usage, 15% improvement in water quality, and 10% increase in prawn growth.</p>
+        </div>
+      </div>
+      <button class="close-btn" onclick="toggleTopic(3)">✕ Close</button>
+    </div>
+  </div>
+
+  <div class="detail-panel" id="detail-4" style="--panel-accent: #4A90C4">
+    <div class="detail-inner">
+      <div class="detail-header">
+        <div class="detail-number">04</div>
+        <div>
+          <h3 class="detail-title">Cardiovascular Risk Predictor<br>Using BruHealth Data</h3>
+          <p class="detail-subtitle">Public Health · Machine Learning · National Platform</p>
+        </div>
+      </div>
+      <div class="detail-body">
+        <div>
+          <p class="section-label">The Concept</p>
+          <p class="concept-text">Create an AI-powered risk assessment tool that integrates with Brunei's national BruHealth platform to identify individuals at high risk for cardiovascular disease and provide personalized lifestyle recommendations.</p>
+          <p class="section-label">How AI Is Used</p>
+          <ul class="ai-list">
+            <li>Risk Stratification Model — machine learning algorithm analyzes health data (blood pressure, BMI, activity levels, family history) to predict cardiovascular risk scores</li>
+            <li>Personalized Intervention Generator — AI recommends tailored lifestyle modifications and connects users with relevant health resources</li>
+            <li>Population Health Analytics — dashboard showing anonymized trends to support Ministry of Health planning</li>
+          </ul>
+        </div>
+        <div>
+          <p class="section-label">STEAM Elements</p>
+          <div class="steam-grid">
+            <div class="steam-item">
+              <span class="steam-letter">S</span>
+              <span class="steam-name">Science</span>
+              <span class="steam-desc">Cardiovascular physiology, epidemiology</span>
+            </div>
+            <div class="steam-item">
+              <span class="steam-letter">T</span>
+              <span class="steam-name">Technology</span>
+              <span class="steam-desc">Health APIs, ML development, cloud deploy</span>
+            </div>
+            <div class="steam-item">
+              <span class="steam-letter">E</span>
+              <span class="steam-name">Engineering</span>
+              <span class="steam-desc">Mobile interface, data protection systems</span>
+            </div>
+            <div class="steam-item">
+              <span class="steam-letter">A</span>
+              <span class="steam-name">Art</span>
+              <span class="steam-desc">Health data viz, motivational UX design</span>
+            </div>
+            <div class="steam-item">
+              <span class="steam-letter">M</span>
+              <span class="steam-name">Math</span>
+              <span class="steam-desc">Statistical modeling, survival analysis</span>
+            </div>
+          </div>
+        </div>
+        <div class="brunei-connection">
+          <p class="section-label">🇧🇳 Brunei Connection</p>
+          <p>Cardiovascular disease is the primary cause of death in Brunei. The Ministry of Health, Novartis Foundation, and EVYD Technology recently launched a national AI- and data-enabled cardiovascular disease prevention initiative at the World Economic Forum. This builds on BruHealth, which now covers over 85% of Brunei's population and serves as the digital backbone of the country's universal health ecosystem.</p>
+        </div>
+      </div>
+      <button class="close-btn" onclick="toggleTopic(4)">✕ Close</button>
+    </div>
+  </div>
+
+  <footer>
+    <p>Brunei AI Innovation Board · STEAM Education · 2025</p>
+  </footer>
+</div>
+
+<script>
+  let activePanel = null;
+
+  function toggleTopic(num) {
+    const panel = document.getElementById('detail-' + num);
+    const card = document.getElementById('card-' + num);
+    const isOpen = panel.classList.contains('open');
+
+    // Close all
+    document.querySelectorAll('.detail-panel').forEach(p => p.classList.remove('open'));
+    document.querySelectorAll('.topic-card').forEach(c => c.classList.remove('active'));
+
+    if (!isOpen) {
+      panel.classList.add('open');
+      card.classList.add('active');
+      activePanel = num;
+
+      // Smooth scroll to panel
+      setTimeout(() => {
+        panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 50);
+    } else {
+      activePanel = null;
+      // Scroll back to grid
+      setTimeout(() => {
+        card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }, 50);
+    }
+  }
+</script>
+</body>
+</html>
